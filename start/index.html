@@ -612,7 +612,7 @@ function removeFile(id, btn) {
 }
 function ftags() {
   var box = $('#ftags'), list = $('#ftaglist'); if (!box || !list) return;
-  box.classList.toggle('hide', !S.files.length); if (!S.files.length) return;
+  box.classList.toggle('hide', !S.files.length); if (!S.files.length) { list.innerHTML = ''; list._sig = null; return; }
   var sig = S.files.map(function (f) { return f.id + f.use + (f.covers || []).join(); }).join('|'); if (list._sig === sig) return; list._sig = sig;
   list.innerHTML = S.files.map(function (f, i) { var draw = FDRAW.indexOf(f.use) >= 0; return '<div class="ftag"><span class="small" style="overflow-wrap:anywhere">' + esc(f.name) + '</span>' +
     '<select data-fi="' + i + '" data-ff="use" aria-label="What is ' + esc(f.name) + '?"><option value="" disabled hidden' + (f.use ? '' : ' selected') + '>Select…</option>' + FUSE.map(function (o) { return '<option value="' + o[0] + '"' + (f.use === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
