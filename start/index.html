@@ -458,9 +458,9 @@ function sync() {
   if ($('#linkguide')) $('#linkguide').classList.toggle('hide', !/^https?:\/\//.test((j.docs || {}).link || ''));
   ftags();
   // 'About your drawings' only when there is something to reconcile: two or more drawing packages, a consultant package with a drawing package, or a shared folder
-  var nk = function (ks) { return S.files.filter(function (f) { return ks.indexOf(f.kind) >= 0; }).length; }, nd = nk(['design', 'existing', 'permits', 'sample']), nc = nk(['notes', 'engineer']);
+  var nk = function (ks) { return S.files.filter(function (f) { return ks.indexOf(f.kind) >= 0 && f.row !== 'municipal'; }).length; }, nd = nk(['design', 'existing', 'permits', 'sample']), nc = nk(['notes', 'engineer']);
   $('#drawbox').classList.toggle('hide', fo || !(nd >= 2 || (nd >= 1 && nc >= 1) || /^https?:\/\//.test((j.docs || {}).link || '')));
-  $$('#f .up').forEach(function (u) { var k = u.getAttribute('data-kind'); var mine = S.files.filter(function (f) { return f.kind === k; }), names = mine.map(function (f) { return f.name; }); if (!u.classList.contains('busy')) u.querySelector('.names').innerHTML = mine.map(function (f) { return '<span class="fname">✓ ' + esc(f.name) + ' ' + rmBtn(f) + '</span>'; }).join('');
+  $$('#f .up').forEach(function (u) { var k = u.getAttribute('data-kind'); var mine = S.files.filter(function (f) { return (f.row || f.kind) === k; }), names = mine.map(function (f) { return f.name; }); if (!u.classList.contains('busy')) u.querySelector('.names').innerHTML = mine.map(function (f) { return '<span class="fname">✓ ' + esc(f.name) + ' ' + rmBtn(f) + '</span>'; }).join('');
     var dwgOnly = names.some(function (n) { return /\.dwg$/i.test(n); }) && !names.some(function (n) { return /\.pdf$/i.test(n); }), note = u.querySelector('.dwgnote');
     if (dwgOnly && !note) { note = document.createElement('span'); note.className = 'dwgnote small'; note.style.cssText = 'display:block;margin-top:6px;color:var(--warn)'; note.textContent = 'Please also upload a PDF of these sheets. Our pre-screen reads PDFs, not DWG files, so without one your job waits for a manual check.'; u.querySelector('.t').appendChild(note); }
     if (!dwgOnly && note) note.remove(); });
@@ -639,7 +639,7 @@ function upload(kind, list) {
     var chain = Promise.resolve(), n = 0;
     files.forEach(function (f) {
       chain = chain.then(function () { n++; busy('Uploading ' + f.name + (files.length > 1 ? ' (' + n + ' of ' + files.length + ')' : '') + '…'); msg('Uploading ' + f.name + '…'); return readFile(f); }).then(function (data) { return kind === 'markup' ? shrinkImage(f, data) : data; }).then(function (data) {
-        var id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), rec = {kind: kind, name: f.name, size: f.size, createdAt: now(), use: FDEF[kind] || '', covers: [], issued: ((f.name.match(/(20\d\d)[-_.]?([01]\d)[-_.]?([0-3]\d)/) || []).slice(1).join('-')) || ''};
+        var id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), rec = {kind: kind === 'municipal' ? 'notes' : kind, row: kind, name: f.name, size: f.size, createdAt: now(), use: FDEF[kind] || '', covers: [], issued: ((f.name.match(/(20\d\d)[-_.]?([01]\d)[-_.]?([0-3]\d)/) || []).slice(1).join('-')) || ''};
         return api('db.set', {path: S.path + '/files/' + id, data: Object.assign({dataUrl: data}, rec)}).then(function () { rec.id = id; S.files.push(rec); });
       });
     });
