@@ -301,7 +301,7 @@ function viewForm(it, preset) {
   S.step = S.step && S.job.id === S.formId ? Math.min(S.step, NSTEP) : 1; S.formId = S.job.id; S.addrNote = '';
   var j = S.job;
   if (!j.contact.firm && S.jobs.length) {} // keep blank
-  var first = !S.jobs.some(function (x) { return x.id !== j.id && x.status && x.status !== 'draft'; });
+  var first = firstJob(j); // same test as the upload check, so the title block row is never hidden while it is required
   var munis = MUNIS.map(function (m) { return '<option>' + m + '</option>'; }).join('');
   var h = '<p class="eyebrow">Book a job</p><h1 style="font-size:clamp(26px,4vw,38px);margin:6px 0 6px">Send us the job.</h1><p class="muted" style="max-width:700px;margin:0">We pre-screen your files and send you a fixed quote within one business day. Nothing is charged until you start. <span id="savestate" class="small"></span></p>' +
     '<div class="stepnav" id="stepnav"></div><form class="card fd stp" id="f" style="max-width:780px" novalidate onsubmit="return false">' +
