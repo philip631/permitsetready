@@ -723,7 +723,7 @@ function viewJob() {
   }
   var ro = $('#reopen'); if (ro) ro.onclick = function () { run(ro, 'Reopening your job…', '', function () { return api('job.reopen', {path: S.path}).then(function () { toast('Reopened'); return reopenJob(); }); }); };
   var pb = $('#paybal'); if (pb) pb.onclick = function () { pay('balance', pb); };
-  var ac = $('#accept'); if (ac) ac.onclick = function () { var qt = $('#qterms'); if (qt && !qt.checked) { msg('Tick the box to accept the terms.', true); return; } if (qt) S.job.ack = Object.assign({}, S.job.ack || {}, {terms: true}); move('accepted', '', ac); };
+  var ac = $('#accept'); if (ac) ac.onclick = function () { var qt = $('#qterms'); if (qt && !qt.checked) { msg('Select the box to accept the terms.', true); return; } if (qt) S.job.ack = Object.assign({}, S.job.ack || {}, {terms: true}); move('accepted', '', ac); };
   if ($('#psteps')) { var pli = $$('#psteps li'), started = new Date(((sv.prescreen || {}).startedAt) || ((sv.prescreen || {}).at) || Date.now()).getTime(); var tick = function () { if (!document.body.contains(pli[0])) return; var e = (Date.now() - started) / 1000, k = e < 8 ? 1 : e < 30 ? 2 : 3; pli.forEach(function (li, i) { li.className = i < k ? 'done' : i === k ? 'on' : ''; }); setTimeout(tick, 2000); }; tick(); }
   var spq = $('#sendpq'); if (spq) spq.onclick = function () {
     var qs = ((S.job.server || {}).predraft || {}).questions || [];
@@ -849,7 +849,7 @@ function bindDl(action) {
     }).catch(function (e) { a.classList.remove('busy'); a.textContent = 'Try again'; msg(e.message, true); }); }; });
 }
 function pay(kind, btn) {
-  var qt = document.getElementById('qterms'); if (qt && !qt.checked) { msg('Tick the box to accept the terms.', true); return; }
+  var qt = document.getElementById('qterms'); if (qt && !qt.checked) { msg('Select the box to accept the terms.', true); return; }
   run(btn, 'Opening secure payment…', 'You\'ll be taken to the payment page in a moment. Please don\'t click again.', function () {
     return api('pay.checkout', {path: S.path, kind: kind, terms: !!(qt && qt.checked)}).then(function (r) {
       if (r.amount === 0) { toast('Paid with your credit.'); return reopenJob(); }
@@ -1120,9 +1120,9 @@ function adminPrescreen(j) {
 var HELP = [
   ['A button seems stuck', 'When you click a button you\'ll see a spinner and a "please keep this page open" note. Your click went through, so there\'s no need to click again. Big uploads can take up to a minute. If you see "That didn\'t go through", check your connection and try once more.'],
   ['Where is my job?', ''],
-  ['How do I send a new job?', 'Choose "Book a job". There are four steps: 1. project and address, 2. uploads, 3. notes, 4. review and send. Your draft saves as you go, so you can stop and pick it up later from "My jobs".'],
+  ['How do I send a new job?', 'Choose "Book a job". There are four steps: 1. contact and project address, 2. project details, 3. uploads, 4. review and send. Your draft saves as you go, so you can stop and pick it up later from "My jobs".'],
   ['How do I mark up the draft?', 'Open the job and choose "Mark up the draft". Use "Pin and type" to click a spot and type the change, or "Draw by hand" to sketch on the sheet. You can also upload a marked-up PDF or a photo. Then press "Send changes".'],
-  ['What files can I upload?', 'PDF, JPG, PNG, HEIC, DWG, DXF, Rhino, Revit, SketchUp, IFC and ZIP files, up to 25 MB each. For anything bigger, paste a shared folder link in step 2. If you upload a DWG, please add a PDF of the same sheets.'],
+  ['What files can I upload?', 'PDF, JPG, PNG, HEIC, DWG, DXF, Rhino, Revit, SketchUp, IFC and ZIP files, up to 25 MB each. For anything bigger, paste a shared folder link in step 3 (Uploads). To take a file off a job you haven\'t sent yet, use "Remove" beside it. If you upload a DWG, please add a PDF of the same sheets.'],
   ['I didn\'t get my sign-in code', 'Codes usually arrive within a minute. Check your junk folder, make sure the email address is typed correctly, then press "Email me a code" again.']
 ];
 function helpWhere() {
