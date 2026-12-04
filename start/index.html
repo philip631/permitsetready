@@ -366,9 +366,9 @@ function viewForm(it, preset) {
     '</div>' +
     // 3
     '<div data-step="2" class="fd hide"><h2><i>2</i>Project Details</h2>' +
-    '<div class="fd2 nfeas"><div><label class="l">Existing building/structure</label><input data-k="job.existing" placeholder="e.g. detached house, 1990"></div><div><label class="l">Approximate area of work</label><input data-k="job.area" placeholder="e.g. 85 m² basement"></div></div>' +
-    '<div><label class="l" for="d_notes">Comments, concerns or anything we should know</label><textarea id="d_notes" data-k="docs.comments" rows="4" placeholder="e.g. client wants the entrance on the east side; existing beam to stay"></textarea></div>' +
-    '<div class="fd2"><div><label class="l">Date you need it</label><input data-k="job.due" type="date"></div><div><label class="l">Rush (3 business days, +30%)</label><select data-k="job.rush"><option>No</option><option>Yes</option></select></div></div>' +
+    '<div class="fd2 nfeas"><div><label class="l">Existing building/structure</label><input data-k="job.existing" placeholder="e.g. detached house, 1990, or vacant lot"></div><div><label class="l">Approximate area of work</label><input data-k="job.area" placeholder="e.g. 85 m² basement"></div></div>' +
+    '<div><label class="l" for="d_notes">Comments, concerns or anything we should know (optional)</label><textarea id="d_notes" data-k="docs.comments" rows="4" placeholder="e.g. client wants the entrance on the east side; existing beam to stay"></textarea></div>' +
+    '<div class="fd2"><div><label class="l">Date you need it (optional)</label><input data-k="job.due" type="date"></div><div><label class="l">Rush (3 business days, +30%)</label><select data-k="job.rush"><option>No</option><option>Yes</option></select></div></div>' +
     '<div class="fd nfeas" id="prefbox" style="border-top:1px solid var(--line);padding-top:16px"><div><b>Drawing preferences</b><p class="small" style="margin:2px 0 0">Optional. We ask about anything you skip before we start.</p></div>' +
     '<div class="fd2"><div><label class="l" for="w_datum">Floor levels</label><input id="w_datum" data-k="draw.datum" placeholder="e.g. GF 14\'-6&quot;, floor-to-floor 14/12/12, or: from my elevations"></div><div><label class="l" for="w_walls">Wall build-up</label><input id="w_walls" data-k="draw.walls" placeholder="e.g. 8&quot; block + stucco; 2x6 wood frame"></div></div>' +
     '<div class="fd2"><div><label class="l" for="w_guard">Guards at balconies and decks</label><select id="w_guard" data-k="draw.guards"><option value="">Choose…</option><option value="drawings">As shown on my drawings</option><option value="parapet">Solid wall / parapet</option><option value="glass">Glass</option><option value="picket">Metal or wood pickets</option><option value="mixed">Mixed (see notes)</option></select></div><div><label class="l" for="w_3d">3D views</label><select id="w_3d" data-k="draw.views3d"><option value="">None</option><option value="model">Model views</option><option value="render">Photo-style renders</option><option value="match" class="tbopt">Match my sample set</option></select></div></div>' +
@@ -546,6 +546,11 @@ function check(step) {
   if (step === 1 && isShed(j)) { var oo = j.out || {}; if (!oo.type) return 'Shed, cabana, gazebo or pergola: select the type.'; if (!(Number(oo.width) > 0 && Number(oo.length) > 0)) return 'Shed, cabana, gazebo or pergola: add the width and length in feet.'; }
   if (step === 1 && isFeas(j)) { var fe = j.feas || {}; if (!fe.level) return 'Feasibility: select the level you want.'; if (!fe.hold) return 'Feasibility: select the site status.'; if (!String(fe.units || '').trim()) return 'Feasibility: add the target number of units.'; }
   if (step === 1 && j.job && j.job.fromBrief && String(j.job.brief || '').trim().length < 40) return 'Describe the design in the box under "No design yet?": rooms, sizes, style and anything that is fixed.';
+  if (step === 2 && !feasOnly(j)) {
+    if (!String((j.job || {}).existing || '').trim()) return 'Add the existing building/structure (for example: detached house, 1990, or vacant lot).';
+    if (!String((j.job || {}).area || '').trim()) return 'Add the approximate area of work.';
+    if (!((j.job || {}).deliver || []).length) return 'Select at least one item under "What you want back".';
+  }
   if (step === 3) {
     var has = function (k) { return S.files.some(function (f) { return f.kind === k; }); }, link = /^https:\/\//.test((j.docs || {}).link || ''), mw = !!(j.measure && j.measure.want);
     if (mw && !(Number(j.measure.sqft) > 0)) return 'Add the approximate size of the building/structure so our measuring partner can price the visit.';
