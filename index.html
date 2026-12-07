@@ -299,7 +299,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
   fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'testimonials.list'})}).then(function (r) { return r.json(); }).then(function (j) {
     var items = (j && j.ok && j.items) || []; if (!items.length) return; // minimum count is set by TESTIMONIALS_MIN on the backend
-    document.getElementById('tlist').innerHTML = items.slice(0, 6).map(function (x) { return '<figure class="card" style="margin:0;gap:10px"><div aria-label="' + x.rating + ' out of 5" style="color:var(--amber);letter-spacing:2px">' + '★★★★★'.slice(0, x.rating) + '</div><blockquote style="margin:0;font-size:16px">“' + esc(x.text) + '”</blockquote><figcaption class="small">' + esc(x.by) + '</figcaption></figure>'; }).join('');
+    document.getElementById('tlist').innerHTML = items.slice(0, 6).map(function (x) { return '<figure class="card" style="margin:0;gap:10px"><div aria-label="' + x.rating + ' out of 5" style="color:var(--amber);letter-spacing:2px">' + '★★★★★'.slice(0, x.rating) + '</div><blockquote style="margin:0;font-size:16px">“' + esc(x.text) + '”</blockquote><figcaption class="small">' + esc(x.by) + (x.pilot ? ' · Pilot project' : '') + '</figcaption></figure>'; }).join('');
     var s = document.getElementById('testimonials'); s.hidden = false; s.classList.remove('hide');
   }).catch(function () {});
 })();
