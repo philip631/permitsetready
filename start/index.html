@@ -58,7 +58,7 @@
 .helpmsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.helpmsgs div{max-width:88%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.45}.helpmsgs .bot{background:var(--paper);align-self:flex-start}.helpmsgs .me{background:var(--amber-soft);align-self:flex-end}
 .helpqs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}.helpqs button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;cursor:pointer}.helpbox form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.helpbox form input{flex:1;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}.helpbox .foot{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .ftag{display:grid;grid-template-columns:1.6fr 1.6fr 1.5fr auto;gap:10px;align-items:center}@media(max-width:640px){.ftag{grid-template-columns:1fr}}
-.up .fname{display:block}.up .fnote{display:block;width:100%;max-width:460px;margin:4px 0 10px;font-size:14px;padding:7px 10px}.linkbtn.rm{font-size:13px;color:#A33A2B;padding:0 0 0 6px;margin:0;min-height:0}.linkbtn.rm[data-sure]{font-weight:700}
+.up .fname{display:block}.up .fnote{display:block;width:100%;max-width:460px;margin:4px 0 10px;font-size:14px;padding:7px 10px}@media(max-width:640px){.up .fnote{font-size:16px}}.linkbtn.rm{font-size:13px;color:#A33A2B;padding:0 0 0 6px;margin:0;min-height:0}.linkbtn.rm[data-sure]{font-weight:700}
 .reflink{display:flex;gap:8px;flex-wrap:wrap}.reflink input{flex:1;min-width:220px}
 </style>
 </head>
@@ -285,8 +285,9 @@ function openJob(pid, edit, quiet, force) {
     var files = (r[1].docs || []).map(function (d) { var x = d.data; x.id = d.id; return x; });
     if (quiet && (S.lastPid !== pid || !/^#job\//.test(location.hash))) return; // user moved on
     if (before !== null && jobSig(r[0].data, files) === before) { S.job = r[0].data; S.files = files; if (S.job.status === 'screened') schedulePoll(); return; } // nothing changed: don't redraw
+    var same = quiet && S.job && S.job.id === pid && $('#app textarea[id]');
     S.job = r[0].data; S.path = path; S.files = files;
-    if (S.job.status === 'draft' || edit) viewForm(S.job); else viewJob();
+    if (S.job.status === 'draft' || edit) viewForm(S.job); else { if (same) keepQa(); viewJob(); }
   }).catch(function (e) { if (quiet) { schedulePoll(); return; } setMain('<p class="msg err">' + esc(e.message) + '</p><p><a href="#jobs">Back to your jobs</a></p>'); });
 }
 function schedulePoll() { clearTimeout(S.poll); var pj = S.job && S.job.id; if (!pj) return; S.poll = setTimeout(function () { if (S.job && S.job.id === pj && /^#job\//.test(location.hash)) openJob(pj, false, true); }, 15000); }
@@ -599,8 +600,11 @@ function summary() {
 function bindNotes() {
   $$('#f .fnote').forEach(function (el) {
     var f = S.files.filter(function (x) { return x.id === el.getAttribute('data-fn'); })[0]; if (!f) return;
-    el.oninput = function () { f.note = el.value; };
-    el.onchange = function () { f.note = el.value.trim(); $('#savestate').textContent = 'Saving…'; api('db.set', {path: S.path + '/files/' + f.id, data: {note: f.note}, merge: true}).then(function () { $('#savestate').textContent = 'Saved'; }).catch(function (e) { msg('Could not save the note for ' + f.name + ': ' + e.message, true); }); };
+    var save = function () { clearTimeout(f._nt); var v = String(f.note || '').trim(); if (v === f._noteSaved) return; f._noteSaved = v; var st = $('#savestate'); if (st) st.textContent = 'Saving…';
+      api('db.set', {path: S.path + '/files/' + f.id, data: {note: v}, merge: true}).then(function () { var s2 = $('#savestate'); if (s2) s2.textContent = 'Saved'; }).catch(function (e) { f._noteSaved = null; msg('Could not save the note for ' + f.name + ': ' + e.message, true); }); };
+    if (f._noteSaved === undefined) f._noteSaved = String(f.note || '').trim();
+    el.oninput = function () { f.note = el.value; clearTimeout(f._nt); f._nt = setTimeout(save, 1200); }; // saved while typing, so a note is not lost if the page is closed before clicking away
+    el.onchange = function () { f.note = el.value; save(); };
   });
 }
 function rmBtn(f) { return '<button type="button" class="linkbtn rm" data-rm="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">Remove</button>'; }
@@ -653,7 +657,12 @@ function upload(kind, list) {
       });
     });
     return chain.then(function () { done(); msg('Uploaded.'); if ($('#f')) sync(); else { keepQa(); viewJob(); } });
-  }).catch(function (e) { done(); if (names) names.textContent = 'Upload failed: ' + e.message; msg(e.message, true); });
+  }).catch(function (e) {
+    done();
+    if ($('#f') && names) { names._sig = null; sync(); var er = document.createElement('span'); er.className = 'small'; er.style.cssText = 'display:block;color:#A33A2B'; er.textContent = 'Upload failed: ' + e.message; names.appendChild(er); }
+    else if (names) names.textContent = 'Upload failed: ' + e.message;
+    msg('Upload failed: ' + e.message, true);
+  });
 }
 function submit() {
   var b = $('#next'); clearTimeout(saveT);
@@ -668,7 +677,8 @@ function submit() {
 }
 
 // ---------- job view
-function keepQa() { if (!$('#qa')) return; S.qa = {}; $$('#qa textarea').forEach(function (t) { S.qa[t.id + '|' + (t.getAttribute('data-q') || '')] = t.value; }); }
+// Text typed on the job page (answers, general notes on the draft, feedback) is kept when the page is redrawn after an upload or a status check.
+function keepQa() { S.qa = {}; $$('#app textarea[id]').forEach(function (t) { if (t.value) S.qa[t.id + '|' + (t.getAttribute('data-q') || '')] = t.value; }); }
 function viewJob() {
   var j = S.job, st = j.status, stg = STAGE[st] || 0, sv = j.server || {}, price = priceOf(j);
   var auto = !quoted(j).length && !(j.measure && j.measure.want);
@@ -715,7 +725,7 @@ function viewJob() {
   h += '<div class="card" style="max-width:780px;margin-top:18px"><b>' + (sv.adminCreated ? 'The job' : 'What you sent') + '</b><dl class="sum" style="margin-top:10px"><dt>Scope</dt><dd>' + esc(pkg(j)) + '</dd>' + (sv.adminCreated && j.docs && j.docs.notes ? '<dt>Details</dt><dd style="font-weight:400">' + esc(j.docs.notes) + '</dd>' : '') + '<dt>Firm</dt><dd>' + esc(j.contact.firm || '') + '</dd>' + (j.docs && j.docs.link ? '<dt>Folder</dt><dd><a href="' + esc(j.docs.link) + '" target="_blank" rel="noopener">Shared link</a></dd>' : '') + (j.docs && j.docs.inspiration ? '<dt>Inspiration</dt><dd><a href="' + esc(j.docs.inspiration) + '" target="_blank" rel="noopener">Board / photos</a></dd>' : '') + '<dt>Files</dt><dd>' + (S.files.length ? S.files.map(function (f) { var u = FUSE.filter(function (x) { return x[0] === f.use; })[0]; return esc(f.name) + (u ? ' <span class="small">(' + esc(u[1]) + ')</span>' : '') + (f.note ? '<br><span class="small">Your note: ' + esc(f.note) + '</span>' : ''); }).join('<br>') : 'none') + '</dd></dl>' +
     '<div class="up" data-kind="other" style="margin-top:12px"><span class="t"><b>Add more files</b><span class="names"></span></span><label class="btn btn-line btn-sm" style="margin:0">Upload<input type="file" multiple class="hide"></label></div></div>';
   setMain(h);
-  if (S.qa && $('#qa')) { $$('#qa textarea').forEach(function (t) { var v = S.qa[t.id + '|' + (t.getAttribute('data-q') || '')]; if (v) t.value = v; }); } S.qa = null;
+  if (S.qa) { $$('#app textarea[id]').forEach(function (t) { var v = S.qa[t.id + '|' + (t.getAttribute('data-q') || '')]; if (v) t.value = v; }); } S.qa = null;
   $$('#app .up input[type=file]').forEach(function (inp) { inp.onchange = function () { upload(inp.closest('.up').getAttribute('data-kind'), inp.files); inp.value = ''; }; });
   var pd = $('#paydep'); if (pd) pd.onclick = function () { pay('deposit', pd); };
   var fbs = $('#fb_send'); if (fbs) {
@@ -753,7 +763,7 @@ function viewJob() {
   var ap = $('#approve'); if (ap) ap.onclick = function () { move('approved', $('#chg').value.trim(), ap); };
   var mo = $('#mkopen'); if (mo) { if (S.mkJob !== S.job.id) { S.markups = []; S.strokes = {}; S.mkMode = 'pin'; S.mkJob = S.job.id; } mo.onclick = function () { mo.disabled = true; openMarkup(S.path, false); }; if (S.markups.length || inkPages().length) { mo.disabled = true; openMarkup(S.path, false); } }
   var ch = $('#changes'); if (ch) ch.onclick = function () { var n = $('#chg').value.trim(); var mk = (S.markups || []).filter(function (m) { return m.text.trim(); }); var upl = S.files.some(function (f) { return f.kind === 'markup'; }), ink = inkPages(); if (!n && !mk.length && !upl && !ink.length) { msg('Drop a pin or draw on the drawings, upload a marked-up PDF or photo, or write what to change.', true); return; } if ((S.markups || []).some(function (m) { return !m.text.trim(); })) { msg('Type the change for each pin (or remove it).', true); return; } S.sendMarkups = mk; run(ch, 'Sending your changes…', ink.length ? 'Uploading your hand markups. Please keep this page open.' : '', function () { return sendInk(ink).then(function () { return moveNow('changes', n); }, function (e) { throw new Error('Your drawing could not be sent: ' + e.message); }); }); };
-  if ($('#draftlist')) api('files.draft', {path: S.path}).then(function (r) { $('#draftlist').innerHTML = r.files.length ? r.files.map(function (f) { return '<li><span>' + esc(f.name) + '</span><a href="#" data-f="' + f.id + '" data-n="' + esc(f.name) + '" class="dl">Open</a></li>'; }).join('') : '<li class="small">The draft file is on its way.</li>'; bindDl('files.draftDownload'); });
+  if ($('#draftlist')) api('files.draft', {path: S.path}).then(function (r) { if (!$('#draftlist')) return; $('#draftlist').innerHTML = r.files.length ? r.files.map(function (f) { return '<li><span>' + esc(f.name) + '</span><a href="#" data-f="' + f.id + '" data-n="' + esc(f.name) + '" class="dl">Open</a></li>'; }).join('') : '<li class="small">The draft file is on its way.</li>'; bindDl('files.draftDownload'); });
   if ($('#finals')) api('files.deliverables', {path: S.path}).then(function (r) { $('#finals').innerHTML = r.files.length ? r.files.map(function (f) { return '<li><span>' + esc(f.name) + '</span><a href="#" data-f="' + f.id + '" data-n="' + esc(f.name) + '" class="dl">Download</a></li>'; }).join('') : '<li class="small">Files are being prepared.</li>'; bindDl('files.download'); });
 }
 // ---------- draft markup (pins on the watermarked draft; pdf.js renders it)
