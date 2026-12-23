@@ -280,15 +280,16 @@ function openJob(pid, edit, quiet, force) {
   S.lastPid = pid; var path = projPath(S.user.id, pid);
   if (!quiet) setMain(loading('Opening your job…'));
   var before = quiet && !force && S.job && S.job.id === pid ? jobSig(S.job, S.files) : null;
+  var gone = function () { return S.lastPid !== pid || !(quiet ? /^#job\// : /^#(job\/|edit\/|project$)/).test(location.hash); };
   return Promise.all([api('db.get', {path: path}), api('db.list', {path: path + '/files'})]).then(function (r) {
     if (!r[0].exists) throw new Error('Job not found.');
     var files = (r[1].docs || []).map(function (d) { var x = d.data; x.id = d.id; return x; });
-    if (quiet && (S.lastPid !== pid || !/^#job\//.test(location.hash))) return; // user moved on
+    if (gone()) return; // user moved on: never draw (or save into) a job they have left
     if (before !== null && jobSig(r[0].data, files) === before) { S.job = r[0].data; S.files = files; if (S.job.status === 'screened') schedulePoll(); return; } // nothing changed: don't redraw
     var same = quiet && S.job && S.job.id === pid && $('#app textarea[id]');
     S.job = r[0].data; S.path = path; S.files = files;
     if (S.job.status === 'draft' || edit) viewForm(S.job); else { if (same) keepQa(); viewJob(); }
-  }).catch(function (e) { if (quiet) { schedulePoll(); return; } setMain('<p class="msg err">' + esc(e.message) + '</p><p><a href="#jobs">Back to your jobs</a></p>'); });
+  }).catch(function (e) { if (quiet) { schedulePoll(); return; } if (gone()) return; setMain('<p class="msg err">' + esc(e.message) + '</p><p><a href="#jobs">Back to your jobs</a></p>'); });
 }
 function schedulePoll() { clearTimeout(S.poll); var pj = S.job && S.job.id; if (!pj) return; S.poll = setTimeout(function () { if (S.job && S.job.id === pj && /^#job\//.test(location.hash)) openJob(pj, false, true); }, 15000); }
 var saveT = null;
