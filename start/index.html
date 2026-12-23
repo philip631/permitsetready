@@ -726,6 +726,9 @@ function viewJob() {
     '<div class="up" data-kind="other" style="margin-top:12px"><span class="t"><b>Add more files</b><span class="names"></span></span><label class="btn btn-line btn-sm" style="margin:0">Upload<input type="file" multiple class="hide"></label></div></div>';
   setMain(h);
   if (S.qa) { $$('#app textarea[id]').forEach(function (t) { var v = S.qa[t.id + '|' + (t.getAttribute('data-q') || '')]; if (v) t.value = v; }); } S.qa = null;
+  // show what was already uploaded in its own row (marked-up drafts, examiner comments); "Add more files" is listed just above under "What you sent"
+  $$('#app .up').forEach(function (u) { var k = u.getAttribute('data-kind'), nb = u.querySelector('.names'); if (!nb || k === 'other') return;
+    nb.innerHTML = S.files.filter(function (f) { return (f.row || f.kind) === k; }).map(function (f) { return '<span class="fname">✓ ' + esc(f.name) + (f.createdAt ? ' <span class="small">· uploaded ' + esc(fmtDate(f.createdAt)) + '</span>' : '') + '</span>'; }).join(''); });
   $$('#app .up input[type=file]').forEach(function (inp) { inp.onchange = function () { upload(inp.closest('.up').getAttribute('data-kind'), inp.files); inp.value = ''; }; });
   var pd = $('#paydep'); if (pd) pd.onclick = function () { pay('deposit', pd); };
   var fbs = $('#fb_send'); if (fbs) {
