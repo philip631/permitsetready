@@ -43,16 +43,16 @@
     bar.setAttribute('aria-label', 'Cookie notice');
     bar.innerHTML =
       '<style>' +
-      '#psr-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:560px;margin:0 auto;' +
-      'background:var(--navy,#1F3A5F);color:var(--on-dark,#D3DCE8);border-radius:12px;padding:14px 16px;' +
-      'box-shadow:0 8px 24px rgba(0,0,0,.25);font:14px/1.45 var(--f-body,Inter,system-ui,sans-serif);' +
-      'display:flex;gap:12px;align-items:center;flex-wrap:wrap}' +
-      '#psr-consent p{margin:0;flex:1 1 260px}' +
-      '#psr-consent button{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}' +
-      '#psr-consent .ok{background:var(--amber,#E0A030);color:var(--ink,#0E1F36)}' +
+      '#psr-consent{position:fixed;left:0;right:0;bottom:0;z-index:9999;' +
+      'background:var(--navy,#1F3A5F);color:var(--on-dark,#D3DCE8);padding:8px 14px calc(8px + env(safe-area-inset-bottom));' +
+      'box-shadow:0 -2px 12px rgba(0,0,0,.18);font:13px/1.35 var(--f-body,Inter,system-ui,sans-serif);' +
+      'display:flex;gap:10px;align-items:center;justify-content:center}' +
+      '#psr-consent p{margin:0;flex:0 1 auto}' +
+      '#psr-consent button{border:0;border-radius:8px;padding:9px 14px;min-height:36px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}' +
+      '#psr-consent .ok{background:#fff;color:var(--ink,#0E1F36)}' +
       '#psr-consent .no{background:transparent;color:#fff;text-decoration:underline;font-weight:500}' +
       '</style>' +
-      '<p>We use Google Analytics to count visits and see which pages help. No ads, no selling data.</p>' +
+      '<p>We count visits with Google Analytics. No ads, no selling data.</p>' +
       '<button type="button" class="no">No thanks</button>' +
       '<button type="button" class="ok">OK</button>';
     bar.querySelector('.ok').onclick = function () {
@@ -78,7 +78,8 @@
       else if (h.indexOf('/review/') === 0) name = 'review_page';
       else if (h.indexOf('/feasibility/') === 0) name = 'feasibility_page';
       else if (h.indexOf('/find-a-designer/') === 0) name = 'find_designer';
-      else if (h.indexOf('mailto:') === 0) name = 'email_click';
+      else if (h.indexOf('/free-sheet/') === 0) name = 'free_sheet_page';
+      else if (h.indexOf('mailto:') === 0) name = h.indexOf('Free%20sample%20sheet') > -1 ? 'free_sheet_request' : 'email_click';
       else if (h.indexOf('instagram.com') > -1) name = 'instagram_click';
       if (name) gtag('event', 'cta_click', { cta: name, link_text: (a.textContent || '').trim().slice(0, 60), page: location.pathname });
       if (name === 'book_job') gtag('event', 'book_job_click', { page: location.pathname });
@@ -89,7 +90,12 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn();
   }
   ready(function () {
-    if (!stored) showNotice();
+    // the notice waits for the first scroll or 8 seconds, so it never covers the first screen's buttons
+    if (!stored) {
+      var shown = false, show = function () { if (shown) return; shown = true; window.removeEventListener('scroll', show); showNotice(); };
+      window.addEventListener('scroll', show, { passive: true });
+      setTimeout(show, 8000);
+    }
     trackCtas();
   });
 })();

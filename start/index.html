@@ -61,6 +61,7 @@
 .up .fname{display:block}.up .fnote{display:block;width:100%;max-width:460px;margin:4px 0 10px;font-size:14px;padding:7px 10px}@media(max-width:640px){.up .fnote{font-size:16px}}.linkbtn.rm{font-size:13px;color:#A33A2B;padding:0 0 0 6px;margin:0;min-height:0}.linkbtn.rm[data-sure]{font-weight:700}
 .reflink{display:flex;gap:8px;flex-wrap:wrap}.reflink input{flex:1;min-width:220px}
 </style>
+<script src="/assets/analytics.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -239,18 +240,21 @@ function route() {
   return viewJobs();
 }
 window.addEventListener('hashchange', route);
+// anonymous funnel events only: never an address, email, firm or file name
+function tr(name, p) { try { window.dataLayer = window.dataLayer || []; (function () { dataLayer.push(arguments); })('event', name, p || {}); } catch (e) {} }
 function setMain(html) { $('#app').innerHTML = html; window.scrollTo(0, 0); }
 
 // ---------- login
 function viewLogin() {
+  tr('portal_login_shown', {from_new: location.hash.indexOf('new') > -1});
   setMain('<p class="eyebrow">For designers, contractors &amp; engineers</p><h1 style="font-size:clamp(28px,4vw,40px);margin:6px 0 8px">Your jobs, in one place.</h1><p class="muted" style="max-width:640px">Book a drafting job, get your price, check the draft and download the final files. Sign in with your email; we send you a 6-digit code.</p>' +
     '<div class="card fd" style="max-width:520px;margin-top:20px"><div><label class="l" for="lg_e">Work email</label><input id="lg_e" type="email" autocomplete="email" placeholder="you@firm.ca"></div><div id="lg_cr" class="hide"><label class="l" for="lg_c">6-digit code</label><input id="lg_c" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div><div><button class="btn btn-amber" id="lg_b" type="button">Email me a code</button></div><p class="msg" id="lg_m" role="status"></p></div>');
   var sent = false, e = $('#lg_e');
   e.value = store.get('psr_email') || '';
   $('#lg_b').onclick = function () {
     var b = this, m = $('#lg_m'), bt = b.textContent; if (b.disabled) return; m.className = 'msg'; m.innerHTML = '<span class="spin" aria-hidden="true"></span>' + (sent ? 'Signing you in…' : 'Sending your code…'); b.disabled = true;
-    var p = sent ? api('auth.verify', {email: e.value.trim(), code: $('#lg_c').value.trim()}).then(function (j) { store.set(KEY, j.token); store.set('psr_email', e.value.trim()); S.user = j.user; route(); })
-      : api('auth.start', {email: e.value.trim()}).then(function () { sent = true; $('#lg_cr').classList.remove('hide'); b.textContent = 'Sign in'; m.textContent = 'Code sent. Check your inbox.'; $('#lg_c').focus(); });
+    var p = sent ? api('auth.verify', {email: e.value.trim(), code: $('#lg_c').value.trim()}).then(function (j) { store.set(KEY, j.token); store.set('psr_email', e.value.trim()); S.user = j.user; tr('portal_signed_in'); route(); })
+      : api('auth.start', {email: e.value.trim()}).then(function () { sent = true; tr('portal_code_sent'); $('#lg_cr').classList.remove('hide'); b.textContent = 'Sign in'; m.textContent = 'Code sent. Check your inbox.'; $('#lg_c').focus(); });
     p.catch(function (err) { m.className = 'msg err'; m.textContent = err.message; }).then(function () { b.disabled = false; });
   };
 }
@@ -512,7 +516,7 @@ function bindForm() {
   $$('#lwalls input').forEach(function (i) { i.onchange = function () { S.job.lower = S.job.lower || {}; S.job.lower.walls = $$('#lwalls input').filter(function (x) { return x.checked; }).map(function (x) { return x.value; }); sync(); queueSave(); }; });
   $('#l_party').onchange = function () { S.job.lower = S.job.lower || {}; S.job.lower.party = $('#l_party').checked; sync(); queueSave(); };
   $('#brief').onchange = function () { S.job.job.fromBrief = $('#brief').checked; sync(); queueSave(); };
-  $('#sample').onchange = function () { S.job.job.sampleSheet = $('#sample').checked; sync(); queueSave(); };
+  $('#sample').onchange = function () { S.job.job.sampleSheet = $('#sample').checked; if ($('#sample').checked) tr('sample_ticked'); sync(); queueSave(); };
   $('#mwant').onchange = function () { S.job.measure = S.job.measure || {}; S.job.measure.want = $('#mwant').checked; S.job.measure.shareOk = $('#mwant').checked; sync(); queueSave(); };
   $$('#mfeat input').forEach(function (i) { i.onchange = function () { S.job.measure = S.job.measure || {}; var o = {}; $$('#mfeat input').forEach(function (x) { if (x.checked) o[x.value] = true; }); S.job.measure.feat = o; sync(); queueSave(); }; });
   $('#addrman').onclick = function () { setv(S.job, 'property.manual', true); S.addrNote = ''; sync(); queueSave(); $('#p_muni').focus(); };
@@ -533,6 +537,7 @@ function showStep() {
   $('#back').textContent = S.step === 1 ? 'Cancel' : 'Back';
   $('#next').textContent = S.step === NSTEP ? (quoted(S.job).length || (S.job.measure && S.job.measure.want) ? 'Send for a fixed quote' : 'Send for pre-screening') : 'Next: ' + STEPS[S.step] + ' →';
   if (S.step === NSTEP) summary();
+  tr('portal_step', {step: S.step});
   window.scrollTo(0, 0);
 }
 var STEPS = ['Contact & Project Address', 'Project Details', 'Uploads', 'Review & Send'], NSTEP = 4;
@@ -591,7 +596,7 @@ function lowerSummary(j) {
 function summary() {
   var j = S.job, lp = listPrice(j), q = quoted(j);
   $('#sum').innerHTML = '<dt>Firm</dt><dd>' + esc(j.contact.firm || '') + '</dd><dt>Project</dt><dd>' + esc(j.property.address || '') + ', ' + esc(j.property.municipality || '') + '</dd>' +
-    '<dt>Scope</dt><dd>' + esc(pkg(j)) + (j.job.rush === 'Yes' ? ' · rush' : '') + '</dd>' + (isLower(j) ? lowerSummary(j) : '') + (isShed(j) ? '<dt>Structure</dt><dd>' + esc(((j.out || {}).type || 'Structure') + ' · ' + ((j.out || {}).width || '?') + ' × ' + ((j.out || {}).length || '?') + ' ft (' + shedArea(j) + ' m²) · plumbing: ' + ((j.out || {}).plumbing || 'None')) + (smallOut(j) ? '<br><span class="small">Build drawings, no permit needed</span>' : '') + '</dd>' : '') + (isFeas(j) ? feasSummary(j) : '') + (feasOnly(j) ? '' : '<dt>Title block</dt><dd>' + ((j.job || {}).titleblock === 'yours' ? 'Your template' + (templateFee(j) ? ' (includes the $300 one-time template setup)' : ' (on file)') : 'Our clean format') + '</dd>') +
+    '<dt>Scope</dt><dd>' + esc(pkg(j)) + (j.job.rush === 'Yes' ? ' · rush' : '') + '</dd>' + (j.job.sampleSheet ? '<dt>Free sample sheet</dt><dd><b>Requested.</b> We draft one sheet first and send it as a watermarked, view-only draft. One per firm. If you don\'t go ahead, nothing is owed.</dd>' : '') + (isLower(j) ? lowerSummary(j) : '') + (isShed(j) ? '<dt>Structure</dt><dd>' + esc(((j.out || {}).type || 'Structure') + ' · ' + ((j.out || {}).width || '?') + ' × ' + ((j.out || {}).length || '?') + ' ft (' + shedArea(j) + ' m²) · plumbing: ' + ((j.out || {}).plumbing || 'None')) + (smallOut(j) ? '<br><span class="small">Build drawings, no permit needed</span>' : '') + '</dd>' : '') + (isFeas(j) ? feasSummary(j) : '') + (feasOnly(j) ? '' : '<dt>Title block</dt><dd>' + ((j.job || {}).titleblock === 'yours' ? 'Your template' + (templateFee(j) ? ' (includes the $300 one-time template setup)' : ' (on file)') : 'Our clean format') + '</dd>') +
     '<dt>Price</dt><dd>' + (q.length ? 'Quoted within one business day' + (j.job.pricing === 'hourly' ? ' ($85/hour)' : '') : money(lp) + ' + HST' + (j.measure && j.measure.want ? ' + measuring visit (priced separately, confirmed in your quote)' : ' (list price; pre-screened as soon as you send it)')) + '</dd>' +
     '<dt>Measuring visit</dt><dd>' + (j.measure && j.measure.want ? 'Yes · priced by our measuring partner and confirmed in your quote before it\'s booked' : 'No') + '</dd>' +
     '<dt>Delivery</dt><dd>' + (feasOnly(j) ? 'Set in your quote' : (j.job.rush === 'Yes' ? '3 business days' : '4–7 business days') + ' from your go-ahead') + '</dd>' +
@@ -668,7 +673,7 @@ function upload(kind, list) {
 function submit() {
   var b = $('#next'); clearTimeout(saveT);
   run(b, 'Sending your job…', 'Saving the details and starting the pre-screen. Please keep this page open.', function () {
-    S.job.status = 'screened'; S.job.submittedAt = now(); S.job.updatedAt = now();
+    S.job.status = 'screened'; S.job.submittedAt = now(); S.job.updatedAt = now(); tr('job_sent', {sample: !!(S.job.job || {}).sampleSheet, quoted: quoted(S.job).length > 0});
     return api('db.set', {path: S.path, data: S.job}).then(function () { return api('db.get', {path: S.path}); }).then(function (r) {
       S.job = r.data; store.set('psr_ref', null);
       if (S.job.status !== 'screened' && S.job.status !== 'quoted') throw new Error('The job could not be sent. Please try again.');
@@ -684,7 +689,7 @@ function viewJob() {
   var j = S.job, st = j.status, stg = STAGE[st] || 0, sv = j.server || {}, price = priceOf(j);
   var auto = !quoted(j).length && !(j.measure && j.measure.want);
   var steps = ['Sent', auto ? 'Pre-screen' : 'Quote', 'Underway', 'Draft check', 'Balance', 'Final files'];
-  var h = '<p><a href="#jobs">← All jobs</a></p><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><p class="eyebrow">' + esc((sv.psr ? sv.psr + ' · ' : '') + pkg(j)) + '</p><h1 style="font-size:clamp(26px,4vw,36px);margin:6px 0 0">' + esc(j.property.address || '') + '</h1><p class="muted" style="margin:4px 0 0">' + esc(j.property.municipality || '') + '</p></div>' + statusPill(st) + '</div>' +
+  var h = '<p><a href="#jobs">← All jobs</a></p><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><p class="eyebrow">' + esc((sv.psr ? sv.psr + ' · ' : '') + pkg(j)) + (j.job && j.job.sampleSheet ? ' · free sample sheet requested' : '') + '</p><h1 style="font-size:clamp(26px,4vw,36px);margin:6px 0 0">' + esc(j.property.address || '') + '</h1><p class="muted" style="margin:4px 0 0">' + esc(j.property.municipality || '') + '</p></div>' + statusPill(st) + '</div>' +
     '<div class="tl" role="list" aria-label="Job progress">' + steps.map(function (s, i) { var done = i < stg || st === 'delivered', here = i === stg && !done && STAGE[st] != null; return '<div role="listitem" class="' + (i <= stg ? 'on' : '') + (here ? ' now' : '') + '"' + (here ? ' aria-current="step"' : '') + '>' + (done ? '✓ ' : '') + (i + 1) + '. ' + s + (here ? '<br><span>You are here</span>' : '') + '</div>'; }).join('') + '</div>';
   var NEXT = {info: 'Your next step: answer the questions below', questions: 'Your next step: answer the questions below', quoted: 'Your next step: review the price and start the job', draftready: 'Your next step: check the draft, then approve it or send changes', ready: 'Your next step: pay the balance', delivered: 'Your next step: download your final files', closed: '', declined: ''};
   var nextLine = NEXT[st] != null ? NEXT[st] : 'Nothing needed from you right now';
