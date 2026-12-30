@@ -1029,7 +1029,7 @@ function reopenJob() { return openJob(S.job.id, false, true, true); }
 function moveNow(status, notes) {
   var d = JSON.parse(JSON.stringify(S.job)); d.status = status; d.clientNotes = notes || ''; if (status === 'changes') { d.markups = S.sendMarkups || []; }
   if ((status === 'changes' || status === 'approved') && itemsOf(S.job).length) d.itemAnswers = itemsOf(S.job).map(function (x) { var a = itAns(x); return {id: x.id, a: a.a, n: a.n, files: itFiles(x).map(function (f) { return f.name; })}; });
-  return api('db.set', {path: S.path, data: d}).then(function () { return reopenJob(); });
+  var path = S.path; return api('db.set', {path: path, data: d}).then(function () { if (status === 'changes') api('job.changeList', {path: path}).catch(function () {}); return reopenJob(); }); // the change list is written after the answers are saved
 }
 function move(status, notes, btn) {
   var T = {approved: 'Approving your draft…', changes: 'Sending your changes…', accepted: 'Starting your job…'};
