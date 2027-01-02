@@ -23,7 +23,7 @@ p{margin:0}
 .on-dark .eyebrow,.eyebrow.light{color:var(--amber-2)}
 .lead{font-size:18.5px;line-height:1.6;color:var(--muted)}
 .muted{color:var(--muted)} .small{font-size:14px;color:var(--muted-2)}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 5px var(--amber-2)}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:var(--r-sm);font-weight:700;font-size:16px;text-decoration:none;border:2px solid transparent;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s,color .15s}
@@ -263,3 +263,12 @@ section{scroll-margin-top:80px}
   .stats b{font-size:24px}
   .stats div:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* 2027-01 final round: skip link, tap targets */
+.skip{position:absolute;left:12px;top:-60px;z-index:200;background:#fff;color:var(--ink);font-weight:700;padding:10px 16px;border-radius:8px;text-decoration:none}
+.skip:focus{top:12px}
+.faq summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:22px;font-weight:400;color:var(--amber-deep)}
+.faq details[open] summary::after{content:'\2212'}
+@media (max-width:700px){.site-footer .links a,.site-footer .areas a{display:inline-block;padding:11px 0}.site-footer .links{gap:4px 18px}}
