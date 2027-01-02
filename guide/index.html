@@ -12,7 +12,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=20270102">
 <style>
-  .guide-box{max-width:760px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:center}
+  .guide-more{max-width:760px;margin:56px auto 0}
+.guide-more h2{font-family:var(--f-display);font-weight:600;font-size:clamp(22px,3vw,28px);margin:0 0 14px}
+.g-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px}
+.ticks-d{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ticks-d li{position:relative;padding-left:26px;line-height:1.45}
+.ticks-d li::before{content:'';position:absolute;left:2px;top:7px;width:12px;height:7px;border-left:2.5px solid var(--amber-deep);border-bottom:2.5px solid var(--amber-deep);transform:rotate(-45deg)}
+.g-pages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g-pages img{width:100%;height:auto;border-radius:6px;border:1px solid var(--line);box-shadow:0 6px 16px rgba(14,31,54,.12)}
+@media (max-width:700px){.g-cols{grid-template-columns:1fr}.g-pages{grid-template-columns:repeat(2,1fr)}}
+.guide-box{max-width:760px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:center}
   .guide-box img{width:100%;border-radius:12px;box-shadow:0 12px 30px rgba(14,31,54,.18)}
   .guide-box .cta{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-top:18px}
   @media (max-width:640px){.guide-box{grid-template-columns:1fr}.guide-box img{max-width:220px}}
@@ -41,7 +50,7 @@
     <img src="/img/guide-hero.jpg" alt="The Ontario Residential Permit Guide">
     <div>
       <p class="eyebrow" id="g-eyebrow">The Ontario Residential Permit Guide</p>
-      <h1 id="g-title" style="font-size:clamp(28px,4vw,40px);margin:6px 0 10px">Plan, draw and file your own permit</h1>
+      <h1 id="g-title" style="font-family:var(--f-display);font-weight:600;letter-spacing:-.01em;font-size:clamp(28px,4vw,40px);margin:6px 0 10px">Plan, draw and file your own permit</h1>
       <p class="muted" id="g-text">31 plain-language pages on planning, drawing and filing a basement, second unit, walkout, deck or garage permit, with 12 construction details updated to the 2024 Building Code, and the other approvals to check (conservation, heritage, highways). $59 + HST · instant PDF.</p>
       <div class="cta" id="g-cta">
         <a class="btn btn-amber" data-buy="guide" href="mailto:admin@permitsetready.ca?subject=Permit%20Guide">Buy the guide · $59 + HST</a>
@@ -49,6 +58,26 @@
       </div>
     </div>
   </div>
+  <section class="guide-more" aria-labelledby="g-in">
+    <h2 id="g-in">What's inside</h2>
+    <div class="g-cols">
+      <ul class="ticks-d">
+        <li><b>31 plain-language pages</b> on planning, drawing and filing your own permit</li>
+        <li><b>Five project types:</b> basement, second unit, walkout, deck and garage</li>
+        <li><b>12 construction details</b> updated to the 2024 Building Code</li>
+        <li><b>The other approvals to check:</b> conservation, heritage and highways</li>
+      </ul>
+      <ul class="ticks-d">
+        <li><b>Instant PDF</b> after payment</li>
+        <li><b>$59 + HST</b>, one payment by card through Stripe</li>
+        <li><b>Written for Ontario homeowners</b> filing their own permit</li>
+      </ul>
+    </div>
+    <h2 id="g-peek" style="margin-top:34px">A look at the pages</h2>
+    <div class="g-pages"><img src="/img/guide-peek/gp0.jpg" alt="Sample page 1 of the guide" loading="lazy"><img src="/img/guide-peek/gp1.jpg" alt="Sample page 2 of the guide" loading="lazy"><img src="/img/guide-peek/gp2.jpg" alt="Sample page 3 of the guide" loading="lazy"><img src="/img/guide-peek/gp3.jpg" alt="Sample page 4 of the guide" loading="lazy"><img src="/img/guide-peek/gp4.jpg" alt="Sample page 5 of the guide" loading="lazy"><img src="/img/guide-peek/gp5.jpg" alt="Sample page 6 of the guide" loading="lazy"><img src="/img/guide-peek/gp6.jpg" alt="Sample page 7 of the guide" loading="lazy"><img src="/img/guide-peek/gp7.jpg" alt="Sample page 8 of the guide" loading="lazy"></div>
+    <p class="muted" style="margin-top:22px">Would rather hand it to someone? <a href="/find-a-designer/">Find a designer</a> who works with us.</p>
+    <p style="margin-top:18px"><a class="btn btn-amber" data-buy="guide" href="mailto:admin@permitsetready.ca?subject=Permit%20Guide">Buy the guide · $59 + HST</a></p>
+  </section>
 </main>
 
 <footer class="site-footer">
