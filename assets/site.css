@@ -2,7 +2,7 @@
    One brand: navy + amber on warm paper; Fraunces for headlines, Inter for everything else. */
 :root{
   --ink:#0E1F36; --navy:#1F3A5F; --navy-2:#2A4A73;
-  --amber:#E0A030; --amber-2:#F3C978; --amber-deep:#B9832A; --amber-soft:#FBF0D9; --amber-wash:#FBF5E8;
+  --amber:#E0A030; --amber-2:#F3C978; --amber-deep:#8A5A0F; --amber-soft:#FBF0D9; --amber-wash:#FBF5E8;
   --paper:#F6F1E8; --card:#FFFFFF; --line:#E8E0D2; --line-2:#E2D9C8;
   --text:#0E1F36; --muted:#4A5A6E; --muted-2:#5B6B7F; --on-dark:#D3DCE8; --on-dark-2:#AEBBCD;
   --ok:#2F7A55; --ok-soft:#E6F2EC; --warn:#A8670A; --warn-soft:#FBF0D9; --bad:#A33A2B; --bad-soft:#F8E4E0;
@@ -201,7 +201,7 @@ section{scroll-margin-top:80px}
 .promise p.big{font-size:clamp(17px,2vw,20px);line-height:1.5;max-width:720px;margin-top:10px}
 .promise .pts{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .promise .pts li{background:rgba(14,31,54,.09);border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:700}
-.promise .fine{font-size:14px;margin-top:14px;opacity:.85;max-width:720px}
+.promise .fine{font-size:14px;margin-top:14px;max-width:720px}
 @media (max-width:700px){.promise .inner{grid-template-columns:1fr;padding-block:34px}.promise .seal{width:92px;height:92px}.promise .seal b{font-size:24px}}
 
 /* service cards */
@@ -228,3 +228,38 @@ section{scroll-margin-top:80px}
 .alt .btn{margin-top:auto;align-self:flex-start}
 .band{background:#fff;border-block:1px solid var(--line)}
 .band .section{padding-block:64px}
+
+/* ===== 2027-01 round: hero before and after, shorter phone layout ===== */
+.hero.split::after{display:none}
+.hero.split .inner{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:52px;align-items:center;padding-block:72px 80px}
+.hero.split .copy{display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero.split h1{font-size:clamp(34px,4.5vw,54px)}
+.hero-ba{min-width:0}
+.hero-ba .ba-tags{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hero-ba .tag{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.hero-ba .tag.l{background:#fff;color:var(--ink)}
+.hero-ba .tag.r{background:var(--amber);color:var(--ink)}
+.hero-ba .ba{position:relative;border-radius:12px;overflow:hidden;background:#FDFCF9;--pos:38%;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.hero-ba .ba svg{display:block;width:100%;height:auto}
+.hero-ba .ba .before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.hero-ba .ba .bar{position:absolute;top:0;bottom:0;left:var(--pos);width:3px;margin-left:-1.5px;background:var(--amber);pointer-events:none}
+.hero-ba .ba .knob{position:absolute;top:50%;left:var(--pos);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--amber);border:3px solid #fff;box-shadow:0 4px 12px rgba(14,31,54,.3);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hero-ba .ba .knob svg{width:22px;height:22px}
+.hero-ba .ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.hero-ba .ba input:focus-visible ~ .knob{outline:3px solid #fff;outline-offset:3px}
+.hero-ba .cap{margin:12px 0 0;font-size:14.5px;color:var(--on-dark)}
+.hero-ba .cap a{color:var(--amber-2);font-weight:700}
+.svc-more{display:none;margin-top:16px}
+@media (max-width:980px){
+  .hero.split .inner{grid-template-columns:1fr;gap:30px;padding-block:48px 56px}
+}
+@media (max-width:700px){
+  .svc:not(.all) .card:nth-child(n+5){display:none}
+  .svc:not(.all) + .svc-more{display:inline-flex}
+}
+@media (max-width:600px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div{padding:16px 14px}
+  .stats b{font-size:24px}
+  .stats div:last-child:nth-child(odd){grid-column:1/-1}
+}

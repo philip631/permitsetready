@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=20270102">
 <style>
 .hide{display:none!important}
+@media (max-width:700px){footer.site-footer,body>footer{padding-bottom:96px}}
 .app{min-height:70vh}
 .fd{display:grid;gap:14px}
 .fd label.l,.lbl{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
@@ -74,6 +75,8 @@
         <a href="#jobs" class="authed hide">My jobs</a>
         <a href="#refer" class="authed hide">Refer a firm</a>
         <a href="#admin" class="adm hide">Admin</a>
+        <a href="/how-it-works/" class="guest">How it works</a>
+        <a href="/#pricing" class="guest">Pricing</a>
         <a href="/review/">Set reviews</a>
         <a href="#" id="signout" class="authed hide quiet">Sign out</a>
         <a class="btn btn-amber btn-sm authed hide" href="#new">Book a job</a>
@@ -226,7 +229,7 @@ function statusPill(st) { var cls = st === 'delivered' ? 'done' : (['quoted', 'd
 // ---------- routing
 function route() {
   var h = location.hash.replace(/^#/, '') || 'jobs';
-  $$('.authed').forEach(function (e) { e.classList.toggle('hide', !S.user); });
+  $$('.authed').forEach(function (e) { e.classList.toggle('hide', !S.user); }); $$('.guest').forEach(function (e) { e.classList.toggle('hide', !!S.user); });
   $$('.adm').forEach(function (e) { e.classList.toggle('hide', !(S.user && S.user.isAdmin)); });
   if (!S.user) return viewLogin();
   if (h === 'new') return viewForm(null);
@@ -250,7 +253,10 @@ function setMain(html) { $('#app').innerHTML = html; window.scrollTo(0, 0); }
 // ---------- login
 function viewLogin() {
   tr('portal_login_shown', {from_new: location.hash.indexOf('new') > -1});
-  setMain('<p class="eyebrow">For designers, contractors &amp; engineers</p><h1 style="font-size:clamp(28px,4vw,40px);margin:6px 0 8px">Your jobs, in one place.</h1><p class="muted" style="max-width:640px">Book a drafting job, get your price, check the draft and download the final files. Sign in with your email; we send you a 6-digit code.</p>' +
+  var fresh = location.hash.indexOf('new') > -1 && !store.get('psr_email');
+  setMain((fresh
+    ? '<p class="eyebrow">For designers, contractors &amp; engineers</p><h1 style="font-size:clamp(28px,4vw,40px);margin:6px 0 8px">Send a job for a price.</h1><p class="muted" style="max-width:640px">Enter your work email and we send you a 6-digit code. There is no password to set up. Then tell us about the job and upload what you have.</p><ul class="ticks" style="margin:14px 0 0;max-width:640px"><li>About 5 minutes, and your job saves as you go</li><li>Your price or quote back within 1 business day</li><li>Nothing is charged until you accept and start</li></ul>'
+    : '<p class="eyebrow">For designers, contractors &amp; engineers</p><h1 style="font-size:clamp(28px,4vw,40px);margin:6px 0 8px">Your jobs, in one place.</h1><p class="muted" style="max-width:640px">Book a drafting job, get your price, check the draft and download the final files. Sign in with your email; we send you a 6-digit code.</p>') +
     '<div class="card fd" style="max-width:520px;margin-top:20px"><div><label class="l" for="lg_e">Work email</label><input id="lg_e" type="email" autocomplete="email" placeholder="you@firm.ca"></div><div id="lg_cr" class="hide"><label class="l" for="lg_c">6-digit code</label><input id="lg_c" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div><div><button class="btn btn-amber" id="lg_b" type="button">Email me a code</button></div><p class="msg" id="lg_m" role="status"></p></div>');
   var sent = false, e = $('#lg_e');
   e.value = store.get('psr_email') || '';
