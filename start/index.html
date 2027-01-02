@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=20270102">
+<link rel="stylesheet" href="/assets/site.css?v=20270103">
 <style>
 .hide{display:none!important}
 @media (max-width:700px){footer.site-footer,body>footer{padding-bottom:96px}}
@@ -33,10 +33,10 @@
 .stepnav{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 20px}.stepnav button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);cursor:pointer}.stepnav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.stepnav button.done{color:var(--navy)}
 .stp h2{font-size:22px;margin:0 0 4px;display:flex;gap:10px;align-items:center}.stp h2 i{font-style:normal;background:var(--amber);color:var(--ink);width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px}
 .sum{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px;margin:0}.sum dt{color:var(--muted)}.sum dd{margin:0;font-weight:600}
-.agree{display:grid;gap:8px}.agree label{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px;margin:0}.agree input{width:auto;margin-top:4px}
+.agree{display:grid;gap:8px}.agree label{display:block;position:relative;padding-left:26px;font-weight:400;font-size:14px;margin:0}.agree input{width:auto;position:absolute;left:0;top:4px;margin:0}
 .navrow{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
 .msg{min-height:20px;font-size:14px;margin:0}.msg.err{color:#A33A2B}
-.jobs{display:grid;gap:12px}.job{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;cursor:pointer}
+.jobs{display:grid;gap:12px}.job{display:flex;flex-direction:row;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;cursor:pointer;color:inherit;text-decoration:none}.job:hover{border-color:var(--navy)}.job:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .status{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#EEF2F7;color:var(--navy)}.status.act{background:#FFF1D6;color:#8A5E12}.status.done{background:#E6F2EC;color:#2F7A55}
 .tl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}.tl div{font-size:12px;font-weight:600;color:var(--muted);border-top:4px solid var(--line);padding-top:6px}.tl div.on{border-color:var(--amber);color:var(--navy)}
 @media(max-width:640px){.tl{grid-template-columns:repeat(3,1fr)}}
@@ -54,7 +54,7 @@
 .tl div.now{color:var(--ink);font-weight:800}.tl div.now span{display:inline-block;background:var(--amber);color:var(--ink);font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;margin-top:3px;white-space:nowrap}
 .nextstep{font-size:14px;font-weight:800;color:var(--amber-deep);margin:0 0 8px}
 .loading{display:flex;align-items:center;gap:10px;color:var(--muted)}.btn[disabled]{opacity:.6;cursor:progress}.dl.busy{pointer-events:none;color:var(--muted)}
-.helpfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:0 20px;min-height:48px;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+@media (max-width:700px){button.helpfab{width:48px;padding:0;font-size:0}button.helpfab::before{content:'?';font-size:22px;font-weight:800}}.helpfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:0 20px;min-height:48px;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 .helpbox{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 110px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
 .helpbox header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}.helpbox header small{display:block;color:var(--on-dark-2);font-size:12px}.helpbox header button{background:none;border:0;color:#fff;font-size:24px;line-height:1;width:40px;height:40px;cursor:pointer}
 .helpmsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.helpmsgs div{max-width:88%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.45}.helpmsgs .bot{background:var(--paper);align-self:flex-start}.helpmsgs .me{background:var(--amber-soft);align-self:flex-end}
@@ -248,7 +248,9 @@ function route() {
 window.addEventListener('hashchange', route);
 // anonymous funnel events only: never an address, email, firm or file name
 function tr(name, p) { try { window.dataLayer = window.dataLayer || []; (function () { dataLayer.push(arguments); })('event', name, p || {}); } catch (e) {} }
-function setMain(html) { $('#app').innerHTML = html; window.scrollTo(0, 0); }
+var lblN = 0;
+function tieLabels(root) { $$('label.l', root || document).forEach(function (l) { if (l.htmlFor) return; var f = l.nextElementSibling; while (f && /^(P|SPAN|SMALL)$/.test(f.tagName)) f = f.nextElementSibling; if (f && !/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)) f = f.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea'); if (!f || (f.labels && f.labels.length)) return; if (!f.id) f.id = 'fl' + (++lblN); l.htmlFor = f.id; }); }
+function setMain(html) { $('#app').innerHTML = html; tieLabels($('#app')); window.scrollTo(0, 0); }
 
 // ---------- login
 function viewLogin() {
@@ -272,7 +274,8 @@ $('#signout').onclick = function (ev) { ev.preventDefault(); api('auth.logout').
 // ---------- jobs list
 function loadJobs() { return api('db.get', {path: 'intakes/' + S.user.id}).then(function (j) { S.jobs = (j.data && j.data.projects) || []; return S.jobs; }); }
 function viewJobs() {
-  setMain(loading('Loading your jobs…'));
+  var cached = null; try { cached = sessionStorage.getItem('psr_jobs_' + S.user.id); } catch (e) {}
+  setMain(cached || loading('Loading your jobs…'));
   Promise.all([loadJobs(), api('referral.status').catch(function () { return null; })]).then(function (r) {
     var list = r[0].filter(function (x) { return !(x.status === 'closed' && x.closedFrom === 'draft'); }), ref = r[1];
     var toChoose = ref && ref.rewards.filter(function (x) { return x.reward === 'to choose'; }).length;
@@ -280,10 +283,10 @@ function viewJobs() {
     if (toChoose) h += '<div class="banner" style="margin-top:18px"><b>You have a referral reward to choose.</b> <a href="#refer">Pick a free review or $150 off →</a></div>';
     if (ref && ref.credit) h += '<div class="banner" style="margin-top:12px">You have <b>' + money(ref.credit) + '</b> in credit. It comes off your next deposit or balance automatically.</div>';
     h += '<div class="jobs" style="margin-top:20px">' + (list.length ? list.map(function (x) {
-      return '<div class="card job" data-id="' + esc(x.id) + '"><div><b>' + esc(x.address || 'New job') + '</b><div class="small">' + esc(x.municipality || '') + (x.scopeName ? ' · ' + esc(x.scopeName) : '') + ' · updated ' + fmtDate(x.updatedAt) + '</div></div>' + statusPill(x.status) + '</div>';
+      return '<a class="card job" href="#job/' + esc(x.id) + '"><div><b>' + esc(x.address || 'New job') + '</b><div class="small">' + esc(x.municipality || '') + (x.scopeName ? ' · ' + esc(x.scopeName) : '') + ' · updated ' + fmtDate(x.updatedAt) + '</div></div>' + statusPill(x.status) + '</a>';
     }).join('') : '<div class="card"><p style="margin:0">No jobs yet. <a href="#new">Book your first job</a>: we pre-screen your files and send you a fixed quote within one business day. Nothing is charged until you start.</p></div>') + '</div>';
-    setMain(h);
-    $$('.job').forEach(function (c) { c.onclick = function () { location.hash = 'job/' + c.getAttribute('data-id'); }; });
+    var y = window.scrollY, had = !!$('.jobs'); setMain(h); if (had) window.scrollTo(0, y);
+    try { sessionStorage.setItem('psr_jobs_' + S.user.id, h); } catch (e) {}
   }).catch(function (e) { setMain('<p class="msg err">' + esc(e.message) + '</p>'); });
 }
 
@@ -536,7 +539,7 @@ function bindForm() {
   $('#back').onclick = function () { if (S.step > 1) { S.step--; showStep(); } else location.hash = 'jobs'; };
   $('#next').onclick = function () { var e = check(S.step); if (e) { msg(e, true); return; } if (S.step < NSTEP) { S.step++; showStep(); } else submit(); };
 }
-function msg(t, err) { var m = $('#fmsg'); if (!m) return toast(t); m.className = 'msg' + (err ? ' err' : ''); m.textContent = t || ''; }
+function msg(t, err) { var m = $('#fmsg'); if (!m) return toast(t); m.className = 'msg' + (err ? ' err' : ''); m.textContent = t || ''; if (err && t) { var r = m.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 10) m.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); } }
 function showStep() {
   msg('');
   $$('#f [data-step]').forEach(function (d) { d.classList.toggle('hide', Number(d.getAttribute('data-step')) !== S.step); });
@@ -730,7 +733,7 @@ function viewJob() {
     '<div class="fd" style="margin-top:12px"><label class="l" for="chg">General notes (optional)</label><textarea id="chg" rows="3" placeholder="e.g. use the client\'s preferred stair layout"></textarea></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-amber" id="approve">Approve the draft</button><button class="btn btn-line" id="changes">Send changes</button></div>';
   else if (st === 'changes') card = '<b>We\'re making your changes.</b><p class="muted" style="margin:6px 0 0">You\'ll get an updated draft to check.</p>';
   else if (st === 'ready') { var bal = Math.max(0, price - paidDeposit(j)); card = '<b>Draft approved. Balance due: ' + money(bal) + ' + HST.</b><p class="muted" style="margin:6px 0 12px">The final PDF and DWG files are released as soon as it\'s paid.</p><div><button class="btn btn-amber" id="paybal">Pay the balance</button></div>'; }
-  else if (st === 'delivered' || st === 'revising') card = '<b>' + (st === 'revising' ? 'We\'re revising the set for the municipal comments (no charge).' : 'Your final files are ready.') + '</b><ul class="flist" id="finals"><li class="small">Loading…</li></ul><p class="small" style="margin:10px 0 6px">Municipal comments? Upload them here. Code revisions are included at no extra cost.</p><div class="up" data-kind="comments"><span class="t"><b>Examiner comments</b><span class="names"></span></span><label class="btn btn-line btn-sm" style="margin:0">Upload<input type="file" multiple class="hide"></label></div>' + (isLower(j) ? engCard(j) : '');
+  else if (st === 'delivered' || st === 'revising') card = '<b>' + (st === 'revising' ? 'We\'re revising the set for the municipal comments (no charge).' : 'Your final files are ready.') + '</b><ul class="flist" id="finals"><li class="small">Loading…</li></ul><p class="small" style="margin:10px 0 6px">Municipal comments? Upload them here. Code revisions are included at no extra cost.</p><div class="up" data-kind="comments"><span class="t"><b>Municipal comments</b><span class="names"></span></span><label class="btn btn-line btn-sm" style="margin:0">Upload<input type="file" multiple class="hide"></label></div>' + (isLower(j) ? engCard(j) : '');
   else if (st === 'closed') { var until = new Date(new Date(sv.closedAt || Date.now()).getTime() + 183 * 864e5), canRe = Date.now() < until.getTime();
     card = '<b>This job is closed.</b><p class="muted" style="margin:6px 0 12px">We closed it because we didn\'t hear back. ' + (canRe ? 'You can reopen it until ' + until.toLocaleDateString('en-CA', {month: 'long', day: 'numeric', year: 'numeric'}) + ' and carry on from where you left off' + (paidDeposit(j) > 0 ? ', with your deposit applied' : '') + '.' : 'It was closed more than 6 months ago, so please book it as a new job.') + '</p>' + (canRe ? '<div><button class="btn btn-amber" id="reopen">Reopen this job</button></div>' : '<div><a class="btn btn-amber" href="#new">Book a new job</a></div>'); }
   else if (st === 'declined') card = '<b>We can\'t take this job.</b><p class="muted" style="margin:6px 0 0">' + esc((j.admin && j.admin.declineNote) || 'We\'ve emailed you the reason.') + '</p>';
